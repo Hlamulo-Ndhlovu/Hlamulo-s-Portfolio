@@ -1,3 +1,56 @@
+// Scroll progress, pointer light, and favicon
+(function () {
+  const icon = document.createElement("link");
+  icon.rel = "icon";
+  icon.href = "favicon.svg";
+  icon.type = "image/svg+xml";
+  if (!document.querySelector('link[rel="icon"]')) {
+    document.head.appendChild(icon);
+  }
+
+  if (!document.querySelector('meta[name="theme-color"]')) {
+    const theme = document.createElement("meta");
+    theme.name = "theme-color";
+    theme.content = "#090807";
+    document.head.appendChild(theme);
+  }
+
+  const bar = document.createElement("div");
+  bar.className = "scroll-progress";
+  bar.setAttribute("aria-hidden", "true");
+  document.body.appendChild(bar);
+
+  function onScroll() {
+    const root = document.documentElement;
+    const max = root.scrollHeight - root.clientHeight;
+    bar.style.width = (max > 0 ? (root.scrollTop / max) * 100 : 0) + "%";
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(pointer: fine)").matches;
+  if (reduced || !finePointer) return;
+
+  const glow = document.createElement("div");
+  glow.className = "pointer-glow";
+  glow.setAttribute("aria-hidden", "true");
+  document.body.appendChild(glow);
+
+  window.addEventListener("pointermove", (event) => {
+    glow.style.transform = "translate(" + event.clientX + "px, " + event.clientY + "px)";
+  });
+
+  document.querySelectorAll(".project-card, .work-card, .spotlight-card, .pill-card").forEach((card) => {
+    card.addEventListener("pointermove", (event) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--px", event.clientX - rect.left + "px");
+      card.style.setProperty("--py", event.clientY - rect.top + "px");
+    });
+  });
+})();
+
 // Navigation highlighting for multi-page site
 (function () {
   const navLinks = document.querySelectorAll(".nav-links a");
@@ -139,10 +192,14 @@
 
   if (!filterButtons.length || !cards.length) return;
 
+  filterButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", button.classList.contains("is-active") ? "true" : "false");
+  });
+
   function applyFilter(filter) {
     cards.forEach((card) => {
-      const category = card.getAttribute("data-category");
-      const show = filter === "all" || category === filter;
+      const categories = (card.getAttribute("data-category") || "").split(/\s+/);
+      const show = filter === "all" || categories.includes(filter);
       card.style.display = show ? "" : "none";
     });
   }
@@ -151,15 +208,19 @@
     btn.addEventListener("click", () => {
       const filter = btn.getAttribute("data-filter") || "all";
 
-      filterButtons.forEach((b) => b.classList.remove("is-active"));
+      filterButtons.forEach((b) => {
+        b.classList.remove("is-active");
+        b.setAttribute("aria-pressed", "false");
+      });
       btn.classList.add("is-active");
+      btn.setAttribute("aria-pressed", "true");
 
       applyFilter(filter);
     });
   });
 })();
 
-// Simple AI assistant about Hlamulo
+// Portfolio guide: ranked answers, follow-ups, prompts, and typed replies
 (function () {
   const toggle = document.getElementById("ai-toggle");
   const windowEl = document.getElementById("ai-window");
@@ -170,23 +231,83 @@
 
   if (!toggle || !windowEl || !closeBtn || !input || !sendBtn || !messages) return;
 
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let lastReply = null;
+  let replyTimer = 0;
+
+  const status = windowEl.querySelector(".ai-assistant-header-text span");
+  if (status) status.textContent = "Online · projects, stack, and contact";
+
+  const welcome = messages.querySelector(".ai-message.ai");
+  if (welcome) {
+    welcome.textContent =
+      "I can walk you through Hlamulo's projects, including AutoStockIQ, BankSmart, and Purple Hearts, plus his stack and how to reach him.";
+  }
+
+  messages.setAttribute("aria-live", "polite");
+
+  const suggestions = document.createElement("div");
+  suggestions.className = "ai-suggestions";
+  const prompts = [
+    ["Purple Hearts", "What is Purple Hearts?"],
+    ["Shipped work", "What has Hlamulo shipped?"],
+    ["Stack", "What is his technical stack?"],
+    ["Contact", "How do I contact Hlamulo?"],
+  ];
+  prompts.forEach(([label, question]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", () => ask(question));
+    suggestions.appendChild(button);
+  });
+  windowEl.insertBefore(suggestions, windowEl.querySelector(".ai-assistant-footer"));
+
   function toggleWindow(open) {
-    if (open) {
-      windowEl.classList.add("is-open");
-    } else {
-      windowEl.classList.remove("is-open");
-    }
+    windowEl.classList.toggle("is-open", open);
+    toggle.classList.toggle("is-hidden", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
   toggle.addEventListener("click", () => toggleWindow(!windowEl.classList.contains("is-open")));
   closeBtn.addEventListener("click", () => toggleWindow(false));
 
-  function appendMessage(text, who) {
+  function appendMessage(payload, who) {
     const div = document.createElement("div");
-    div.className = `ai-message ${who}`;
-    div.textContent = text;
+    div.className = "ai-message " + who;
+    const text = typeof payload === "string" ? payload : payload.text;
+    String(text).split("\n").forEach((line, index) => {
+      if (index) div.appendChild(document.createElement("br"));
+      div.appendChild(document.createTextNode(line));
+    });
+    if (payload && payload.links) {
+      const row = document.createElement("div");
+      row.className = "ai-links";
+      payload.links.forEach((link) => {
+        const anchor = document.createElement("a");
+        anchor.href = link.href;
+        anchor.textContent = link.label;
+        if (/^https?:/.test(link.href)) {
+          anchor.target = "_blank";
+          anchor.rel = "noreferrer";
+        }
+        row.appendChild(anchor);
+      });
+      div.appendChild(row);
+    }
     messages.appendChild(div);
     messages.scrollTop = messages.scrollHeight;
+    return div;
+  }
+
+  function showTyping() {
+    const div = document.createElement("div");
+    div.className = "ai-message ai ai-typing";
+    div.setAttribute("aria-hidden", "true");
+    ["", "", ""].forEach(() => div.appendChild(document.createElement("span")));
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+    return div;
   }
 
   const knowledge = {
@@ -201,14 +322,24 @@
       "Hlamulo Ndhlovu is a motivated Software Development student and Full stack & Mobile Developer. He builds web, mobile, and desktop applications with clean interfaces, database knowledge, problem-solving skills, and a security-aware mindset.",
     skills:
       "His technical skills include C#, Java, Kotlin, JavaScript, SQL, HTML, CSS, ASP.NET Core MVC, Jetpack Compose, Entity Framework Core, Firebase basics, REST APIs, SQL Server, MySQL, Firebase Realtime Database, Git, GitHub, Visual Studio, Android Studio, and browser DevTools.",
+    purple:
+      "Purple Hearts is a live dating app for Android and iOS, with a Node.js backend. Payments use Paystack as the payment gateway. It is listed on the Projects page.",
+    autostock:
+      "AutoStockIQ is a live inventory and school-ordering platform for Kwena ka Bobedi, hosted on Render at autostockiq.onrender.com. It is an ASP.NET Core MVC app in C# with Entity Framework Core and SQLite, packaged in Docker. Staff and schools use separate sign-in portals. The source is github.com/Hlamulo-Ndhlovu/AutoStockIQ.",
+    banksmart:
+      "BankSmart is an Android personal finance app in Kotlin. It uses Room on SQLite, Firebase, Material Design 3, and Gradle, with an MVVM structure. Features include a safe-to-spend view, streaks, badges, custom categories, and receipt photos. The source is github.com/Hlamulo-Ndhlovu/BankSmart.",
     projects:
-      "His project experience includes StudySinc, a published Android app on Google Play for student coordination; Let's Move Out, a live business website for a moving and property care company; CMCS, an ASP.NET Core MVC contract monthly claim system; a Gasoline Mobile Application built with Android and Jetpack Compose; a Cybersecurity Awareness Chatbot built in C#; and an Order Management Web Application built with ASP.NET Core MVC and Entity Framework Core.",
+      "The project list includes ProKreatives at prokreatives.co.za (HTML, CSS, JavaScript, GitHub Pages), AutoStockIQ on Render (C#, ASP.NET Core MVC, Entity Framework Core, SQLite, Docker), StudySinc on Google Play (Kotlin, Jetpack Compose, Firebase, Room), Purple Hearts (live dating app for Android and iOS, with Node.js and Paystack), BankSmart (Kotlin Android finance app), CyberWise RSA (C#, Blazor WebAssembly and WPF on .NET 8), the Contract Monthly Claim System (ASP.NET Core 8 MVC, Entity Framework Core, SQL Server, Bootstrap, Chart.js), and Let's Move Out (HTML, CSS, JavaScript).",
+    prokreatives:
+      "ProKreatives is a deployed company website at prokreatives.co.za. It presents a technology partner for product engineering, cloud platforms, cybersecurity, data and AI, and marketing. The multi-page site includes capabilities, teams, method, and contact, and it is published on a custom domain. The source is github.com/Hlamulo-Ndhlovu/ProKreatives.",
     letsMoveOut:
       "Let's Move Out is a live business website Hlamulo built for a concierge-style moving and property care company. It features an instant-estimate calculator, booking form, testimonials, and a fully responsive design, built with HTML, CSS, and JavaScript and deployed on GitHub Pages at hlamulo-ndhlovu.github.io/lets-move-out.",
     cmcs:
-      "CMCS is a Contract Monthly Claim System built with ASP.NET Core MVC and Bootstrap. It lets lecturers submit monthly claims, enter hours and hourly rates, auto-calculate totals, upload supporting documents, and confirm claim details through a validated form.",
+      "CMCS is a Contract Monthly Claim System, an ASP.NET Core 8 MVC app in C#. It uses Entity Framework Core, SQL Server locally, Bootstrap 5, and Chart.js. Lecturer claims move through a programme coordinator and an academic manager, then into an HR payments hub. The source is github.com/Hlamulo-Ndhlovu/CMCS.",
     studysinc:
-      "StudySinc is Hlamulo's published Android app on Google Play. It helps students coordinate classes, schedules, meeting links, group chats, shared notes, friends, and live study sessions.",
+      "StudySinc is an Android student workspace published on Google Play as com.prokreatives.studysync. The repository is Kotlin with Jetpack Compose, Firebase Auth, Firestore, Storage, and Cloud Messaging, plus Room, Retrofit, LiveKit, and Gradle. Students use it for classes, group chat, study documents, and live study rooms.",
+    cyberwise:
+      "CyberWise RSA is a cybersecurity awareness assistant written in C#. The browser version is Blazor WebAssembly on GitHub Pages, and the Windows version is a WPF desktop app on .NET 8. Both share the same knowledge base, quiz, and reminders. The source is github.com/Hlamulo-Ndhlovu/CyberWiseRSA.",
     gasoline:
       "The Gasoline Mobile Application is an Android project built with Jetpack Compose. It includes multi-screen navigation, authentication screens, loading screens, dynamic order screens, Material 3 UI principles, and reusable components.",
     chatbot:
@@ -222,133 +353,119 @@
     cv:
       "You can download Hlamulo's resume from the portfolio. The download file is Hlamulo's Resume.pdf.",
     askTopics:
-      "You can ask me about Hlamulo's profile, role, education, Rosebank College modules, technical skills, programming languages, mobile development, full stack development, projects, StudySinc, Let's Move Out website, CMCS claim system, Gasoline app, cybersecurity chatbot, order management app, career goals, CV/resume, contact details, GitHub, LinkedIn, or why he would be a good junior developer candidate.",
+      "Ask about Purple Hearts, AutoStockIQ, BankSmart, StudySinc, ProKreatives, skills, education, the CV, or contact details. You can also say tell me more after an answer.",
   };
 
-  function includesAny(text, keywords) {
-    return keywords.some((keyword) => text.includes(keyword));
+  const projectLink = [{ label: "Open Projects", href: "projects.html" }];
+
+  const intents = [
+    { keys: ["purple hearts", "purple heart", "purple pearts", "purple peart", "paystack", "dating", "pearts", "hearts"], reply: () => ({ text: knowledge.purple, links: projectLink }) },
+    { keys: ["autostock", "auto stock", "render", "kwena"], reply: () => ({ text: knowledge.autostock, links: [{ label: "Live on Render", href: "https://autostockiq.onrender.com/" }, { label: "GitHub", href: "https://github.com/Hlamulo-Ndhlovu/AutoStockIQ" }] }) },
+    { keys: ["banksmart", "bank smart", "budget"], reply: () => ({ text: knowledge.banksmart, links: [{ label: "GitHub", href: "https://github.com/Hlamulo-Ndhlovu/BankSmart" }] }) },
+    { keys: ["node", "nodejs", "node.js"], reply: () => ({ text: "Purple Hearts is the live dating app for Android and iOS. It uses Node.js, with Paystack for payments. Other backend work uses C#, ASP.NET Core MVC, Entity Framework Core, and SQL.", links: projectLink }) },
+    { keys: ["prokreat", "pro kreat"], reply: () => ({ text: knowledge.prokreatives, links: [{ label: "prokreatives.co.za", href: "https://prokreatives.co.za" }, { label: "GitHub", href: "https://github.com/Hlamulo-Ndhlovu/ProKreatives" }] }) },
+    { keys: ["studysinc", "study sinc", "google play"], reply: () => ({ text: knowledge.studysinc, links: [{ label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.prokreatives.studysync" }] }) },
+    { keys: ["lets move out", "lets move", "move out", "moving company"], reply: () => ({ text: knowledge.letsMoveOut, links: [{ label: "Live site", href: "https://hlamulo-ndhlovu.github.io/lets-move-out/" }] }) },
+    { keys: ["cyberwise", "cyber wise"], reply: () => ({ text: knowledge.cyberwise, links: [{ label: "Live chat", href: "https://hlamulo-ndhlovu.github.io/CyberWiseRSA/" }, { label: "GitHub", href: "https://github.com/Hlamulo-Ndhlovu/CyberWiseRSA" }] }) },
+    { keys: ["cmcs", "contract monthly", "claim system", "claims"], reply: () => ({ text: knowledge.cmcs, links: [{ label: "GitHub", href: "https://github.com/Hlamulo-Ndhlovu/CMCS" }] }) },
+    { keys: ["gasoline", "fuel"], reply: () => ({ text: knowledge.gasoline, links: projectLink }) },
+    { keys: ["chatbot", "cybersecurity chatbot"], reply: () => ({ text: knowledge.chatbot, links: projectLink }) },
+    { keys: ["order management", "customer orders", "crud"], reply: () => ({ text: knowledge.orderApp, links: projectLink }) },
+    { keys: ["ios", "iphone", "swiftui", "swift"], reply: () => ({ text: "Purple Hearts is the live dating app for iOS and Android, with Node.js and Paystack. StudySinc, BankSmart, and the rest of the published mobile work on this site are Android apps.", links: projectLink }) },
+    { keys: ["android", "kotlin", "jetpack", "mobile app"], reply: () => ({ text: "Android work on this site includes StudySinc (Kotlin, Jetpack Compose, Firebase, Room, published on Google Play), BankSmart (Kotlin, Room, Firebase, Material 3), and Purple Hearts, a dating app that is also on iOS with a Node.js backend and Paystack.", links: projectLink }) },
+    { keys: ["upcoming", "in progress", "coming soon"], reply: () => ({ text: "Purple Hearts is a live dating app, with Paystack handling payments. The projects page lists shipped and live work rather than an upcoming slot.", links: projectLink }) },
+    { keys: ["website", "websites", "deployed site"], reply: () => ({ text: knowledge.prokreatives + " " + knowledge.letsMoveOut + " AutoStockIQ is the inventory platform live on Render.", links: [{ label: "ProKreatives", href: "https://prokreatives.co.za" }, { label: "AutoStockIQ", href: "https://autostockiq.onrender.com/" }, { label: "Let's Move Out", href: "https://hlamulo-ndhlovu.github.io/lets-move-out/" }] }) },
+    { keys: ["shipped", "published", "what has he built", "what has hlamulo shipped"], reply: () => ({ text: knowledge.projects, links: projectLink }) },
+    { keys: ["project experience", "projects", "project", "portfolio"], reply: () => ({ text: knowledge.projects, links: projectLink }) },
+    { keys: ["work experience", "professional experience"], reply: () => ({ text: "Since 2023 Hlamulo has been building full-stack and mobile software, applying cybersecurity knowledge while he develops, and using personal projects to practice new tools. Live work includes AutoStockIQ on Render and Purple Hearts, a dating app with Paystack.", links: [{ label: "Experience", href: "experience.html" }] }) },
+    { keys: ["full stack", "frontend", "front end", "backend", "back end", "asp.net", "mvc", "entity framework"], reply: () => ({ text: "Full-stack work includes HTML, CSS, JavaScript, C#, ASP.NET Core MVC, Entity Framework Core, SQL, and Docker. AutoStockIQ and the Contract Monthly Claim System are the MVC apps. Purple Hearts, the dating app, uses Node.js with Paystack." }) },
+    { keys: ["skills", "stack", "languages", "tech", "tools", "framework", "database", "programming"], reply: () => ({ text: knowledge.skills + " Project stacks on the site also include Kotlin, Jetpack Compose, Firebase, Room, Blazor, WPF, Node.js, Paystack, Docker, and Render." }) },
+    { keys: ["education", "studying", "college", "rosebank", "modules", "qualification", "diploma"], reply: () => ({ text: knowledge.education }) },
+    { keys: ["cyber", "security", "ethical hacking", "owasp", "popia"], reply: () => ({ text: "Hlamulo studies Ethical Hacking and applies secure input handling, data protection, and POPIA-aware design. CyberWise RSA is the awareness assistant, with a Blazor web chat and a WPF desktop app." }) },
+    { keys: ["why hire", "strengths", "candidate", "good at", "competenc"], reply: () => ({ text: knowledge.competencies }) },
+    { keys: ["cv", "resume", "download"], reply: () => ({ text: knowledge.cv, links: [{ label: "Download CV", href: "Hlamulo's Resume.pdf" }] }) },
+    { keys: ["contact", "email", "whatsapp", "reach", "github", "linkedin"], reply: () => ({ text: "Email " + knowledge.email + ". WhatsApp is +27 78 355 9141. GitHub is " + knowledge.github + ". LinkedIn is " + knowledge.linkedin + ".", links: [{ label: "Email", href: "mailto:hlamulondhlovu11@gmail.com" }, { label: "WhatsApp", href: "https://wa.me/27783559141" }, { label: "GitHub", href: "https://github.com/Hlamulo-Ndhlovu" }] }) },
+    { keys: ["career", "objective", "internship", "junior", "hire me", "job"], reply: () => ({ text: knowledge.objective, links: [{ label: "Contact", href: "contact.html" }] }) },
+    { keys: ["who is hlamulo", "about hlamulo", "summary", "overview", "tell me about him"], reply: () => ({ text: knowledge.summary + " " + knowledge.education + " " + knowledge.projects }) },
+    { keys: ["who are you", "your name", "what is your name"], reply: () => ({ text: "I'm the portfolio guide for " + knowledge.name + ", a " + knowledge.role + ". " + knowledge.askTopics }) },
+    { keys: ["role", "what do you do", "what does he do", "specialize", "specialise"], reply: () => ({ text: knowledge.name + " is a " + knowledge.role + ". He builds Android apps, MVC web systems, and Purple Hearts, a live dating app for Android and iOS." }) },
+    { keys: ["reference"], reply: () => ({ text: "References are available on request." }) },
+    { keys: ["hello", "hi", "hey", "how are you"], reply: () => ({ text: "Hello. I can open Hlamulo's projects, explain Purple Hearts, or point you to his CV and contact details. " + knowledge.askTopics }) },
+    { keys: ["help", "what can i ask", "what can you", "topics"], reply: () => ({ text: knowledge.askTopics }) },
+  ];
+
+  function normalize(value) {
+    return value.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9.\s]/g, " ").replace(/\s+/g, " ").trim();
   }
 
   function getAnswer(rawQuestion) {
-    const q = rawQuestion.toLowerCase();
-
-    if (
-      q === "hi" ||
-      q === "hi!" ||
-      q === "hello" ||
-      q === "hello!" ||
-      q.startsWith("hi ") ||
-      q.startsWith("hello ") ||
-      q.includes(" hey")
-    ) {
-      return `Hi! I'm Hlamulo's AI assistant. ${knowledge.askTopics}`;
+    const q = normalize(rawQuestion);
+    const followUp = /^(more|tell me more|go on|details|expand|and|what else|continue)$/.test(q) || q === "tell me more about that";
+    if (followUp && lastReply) {
+      return { text: "Here is that again, a little more directly.\n" + (typeof lastReply === "string" ? lastReply : lastReply.text), links: lastReply.links || projectLink };
     }
 
-    if (includesAny(q, ["what can i ask", "what can you answer", "help", "topics", "questions", "ask about"])) {
-      return knowledge.askTopics;
+    let best = null;
+    let bestScore = 0;
+    function matches(haystack, key) {
+      if (key.length <= 3) {
+        const escaped = key.replace(/[.]/g, "\\.");
+        return new RegExp("(^|\\s)" + escaped + "(\\s|$)").test(haystack);
+      }
+      return haystack.includes(key);
     }
 
-    if (q.includes("how are you")) {
-      return "I'm doing well and ready to help. Ask me about Hlamulo's skills, projects, education, CV, contact details, or career goals.";
-    }
+    intents.forEach((intent) => {
+      intent.keys.forEach((key) => {
+        if (matches(q, key) && key.length > bestScore) {
+          best = intent;
+          bestScore = key.length;
+        }
+      });
+    });
 
-    if (includesAny(q, ["summary", "summarise", "summarize", "overview", "everything", "tell me about hlamulo", "about hlamulo"])) {
-      return `${knowledge.summary} ${knowledge.education} ${knowledge.projects}`;
+    if (!best) {
+      return { text: "I don't have that exact detail in the portfolio. " + knowledge.askTopics };
     }
-
-    if (includesAny(q, ["name", "who is", "who are you"])) {
-      return `I am Hlamulo's portfolio assistant. His name is ${knowledge.name}, and he is a ${knowledge.role}.`;
-    }
-
-    if (includesAny(q, ["role", "job title", "specialize", "specialise", "what do you do", "developer"])) {
-      return `Hlamulo's role is ${knowledge.role}. He focuses on building full stack web applications and mobile applications, especially practical software with clean user interfaces and reliable data handling.`;
-    }
-
-    if (includesAny(q, ["education", "study", "studying", "college", "rosebank", "modules", "qualification", "diploma"])) {
-      return knowledge.education;
-    }
-
-    if (includesAny(q, ["skills", "tech", "stack", "languages", "tools", "framework", "database", "programming"])) {
-      return knowledge.skills;
-    }
-
-    if (includesAny(q, ["mobile", "android", "kotlin", "java", "jetpack", "compose"])) {
-      return "Hlamulo has mobile development experience with Android, Kotlin, Java, and Jetpack Compose. His mobile work includes StudySinc, published on Google Play, and a Gasoline Mobile Application with multi-screen navigation and Material 3 UI.";
-    }
-
-    if (includesAny(q, ["full stack", "frontend", "front-end", "backend", "back-end", "web app", "asp.net", "mvc", "entity framework"])) {
-      return "Hlamulo's full stack skills include HTML, CSS, JavaScript, C#, ASP.NET Core MVC, SQL, Entity Framework Core, REST APIs, database design, validation, and building user-friendly web interfaces.";
-    }
-
-    if (includesAny(q, ["projects", "project", "portfolio", "experience", "built", "build"])) {
-      return knowledge.projects;
-    }
-
-    if (includesAny(q, ["studysinc", "study sinc", "google play", "published"])) {
-      return knowledge.studysinc;
-    }
-
-    if (includesAny(q, ["lets move out", "let's move out", "move out", "moving", "website"])) {
-      return knowledge.letsMoveOut;
-    }
-
-    if (includesAny(q, ["cmcs", "contract monthly claim", "claim system", "submit claim", "claims"])) {
-      return knowledge.cmcs;
-    }
-
-    if (includesAny(q, ["gasoline", "fuel"])) {
-      return knowledge.gasoline;
-    }
-
-    if (includesAny(q, ["chatbot", "cybersecurity chatbot", "cyber security chatbot"])) {
-      return knowledge.chatbot;
-    }
-
-    if (includesAny(q, ["order", "management app", "customer orders", "crud"])) {
-      return knowledge.orderApp;
-    }
-
-    if (includesAny(q, ["cyber", "security", "ethical hacking", "secure", "owasp"])) {
-      return "Hlamulo has cybersecurity knowledge through Ethical Hacking and secure development concepts. He is aware of secure input handling, data protection, vulnerabilities, basic hardening, and building applications with a security-aware mindset.";
-    }
-
-    if (includesAny(q, ["competencies", "strengths", "soft skills", "good at", "why hire", "candidate"])) {
-      return `${knowledge.competencies} These strengths make him a strong junior developer candidate who can learn quickly and contribute to real software projects.`;
-    }
-
-    if (includesAny(q, ["cv", "resume", "download"])) {
-      return knowledge.cv;
-    }
-
-    if (includesAny(q, ["contact", "reach", "email", "github", "linkedin", "social"])) {
-      return `You can contact Hlamulo by email at ${knowledge.email}. His GitHub is ${knowledge.github}, and his LinkedIn is ${knowledge.linkedin}.`;
-    }
-
-    if (includesAny(q, ["career", "objective", "goal", "job", "intern", "internship", "junior"])) {
-      return knowledge.objective;
-    }
-
-    if (includesAny(q, ["reference", "references"])) {
-      return "Hlamulo's references are available upon request.";
-    }
-
-    return `I may not have an exact answer for that wording, but I can still help. ${knowledge.askTopics}`;
+    return best.reply();
   }
 
-  function handleSend() {
-    const value = input.value.trim();
+  function ask(raw) {
+    const value = raw.trim();
     if (!value) return;
     appendMessage(value, "user");
     input.value = "";
-    const answer = getAnswer(value);
-    setTimeout(() => appendMessage(answer, "ai"), 200);
+    const typing = showTyping();
+    const reply = getAnswer(value);
+    lastReply = reply;
+    window.clearTimeout(replyTimer);
+    const wait = reducedMotion ? 0 : Math.min(900, 380 + String(reply.text).length);
+    if (!wait) {
+      typing.remove();
+      appendMessage(reply, "ai");
+      return;
+    }
+    replyTimer = window.setTimeout(() => {
+      typing.remove();
+      appendMessage(reply, "ai");
+    }, wait);
+  }
+
+  function handleSend() {
+    ask(input.value);
   }
 
   sendBtn.addEventListener("click", handleSend);
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
       handleSend();
     }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && windowEl.classList.contains("is-open")) toggleWindow(false);
+  });
+  toggle.addEventListener("click", () => {
+    if (windowEl.classList.contains("is-open")) input.focus();
   });
 })();

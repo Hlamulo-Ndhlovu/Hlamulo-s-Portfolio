@@ -7,7 +7,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
 
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="mediaqueries.css" />
@@ -41,8 +41,11 @@
     <main>
         <section class="section">
             <div class="section-header">
-                <h2>Projects</h2>
-                <p>Grouped for recruiter scan: Mobile Projects, Website Projects, and MVC system projects.</p>
+                <div>
+                    <p class="page-kicker">The work</p>
+                    <h2>Projects</h2>
+                </div>
+                <p>Web, mobile, and desktop work, with the language and tools taken from each repository. ProKreatives is live at prokreatives.co.za, AutoStockIQ is live on Render, and Purple Hearts is a live dating app that takes payments through Paystack.</p>
             </div>
             <div class="section-body">
                 <div class="project-filters">
@@ -53,84 +56,318 @@
                 </div>
 
                 <div class="project-grid">
-                    <article class="project-card featured-project" data-category="mobile">
-                        <div class="project-header">
-                            <h3>StudySinc</h3>
-                            <span class="project-tag">Published Android App · Mobile</span>
-                        </div>
-                        <p class="project-description">
-                            StudySinc helps students and study groups coordinate online classes, schedules,
-                            meeting links, group chat, shared notes, friends, and live study sessions from one Android app.
-                        </p>
-                        <div class="project-impact">
-                            <div>
-                                <strong>Architecture</strong>
-                                <span>Java core logic with Maven dependency management</span>
-                            </div>
-                            <div>
-                                <strong>Challenge</strong>
-                                <span>Optimized local SQL query structure for faster retrieval</span>
-                            </div>
-                            <div>
-                                <strong>Outcome</strong>
-                                <span>Published to Google Play with end-to-end deployment ownership</span>
+                    <article class="project-card featured-project" data-category="website">
+                        <div class="stage">
+                            <div class="stage-bar"><i></i><i></i><i></i><em>prokreatives.co.za</em></div>
+                            <div class="stage-screen stage-prok">
+                                <p class="stage-kicker">Deployed company website</p>
+                                <strong>We build software companies trust.</strong>
+                                <div class="stage-pills">
+                                    <span>Product</span>
+                                    <span>Cloud</span>
+                                    <span>Cybersecurity</span>
+                                    <span>Data &amp; AI</span>
+                                    <span>Marketing</span>
+                                </div>
                             </div>
                         </div>
-                        <ul class="project-tech">
-                            <li>Java</li>
-                            <li>Android SDK</li>
-                            <li>Maven</li>
-                            <li>SQL</li>
-                            <li>Google Play deployment</li>
-                        </ul>
-                        <div class="project-links">
-                            <a href="https://play.google.com/store/apps/details?id=com.prokreatives.studysync&pcampaignid=web_share" target="_blank" rel="noreferrer">View on Google Play</a>
+                        <div class="project-copy">
+                            <div class="project-header">
+                                <h3>ProKreatives</h3>
+                                <span class="project-tag">Live website</span>
+                            </div>
+                            <p class="project-description">
+                                Deployed company website for ProKreatives, a technology partner for product engineering,
+                                cloud platforms, cybersecurity, data and AI, and marketing. The multi-page site covers
+                                capabilities, teams, method, and contact, and it is published on its own domain.
+                            </p>
+                            <div class="project-impact">
+                                <div>
+                                    <strong>Live domain</strong>
+                                    <span>prokreatives.co.za</span>
+                                </div>
+                                <div>
+                                    <strong>Scope</strong>
+                                    <span>Services, teams, method, and a written-scope contact path</span>
+                                </div>
+                                <div>
+                                    <strong>Delivery</strong>
+                                    <span>Custom domain on GitHub Pages</span>
+                                </div>
+                            </div>
+                            <ul class="project-tech">
+                                <li>HTML</li>
+                                <li>CSS</li>
+                                <li>JavaScript</li>
+                                <li>GitHub Pages</li>
+                                <li>Custom domain</li>
+                            </ul>
+                            <div class="project-links">
+                                <a href="https://prokreatives.co.za" target="_blank" rel="noreferrer">View live site</a>
+                                <a href="https://github.com/Hlamulo-Ndhlovu/ProKreatives" target="_blank" rel="noreferrer">GitHub</a>
+                            </div>
                         </div>
                     </article>
 
-                    <article class="project-card" data-category="mvc">
+                    <article class="project-card featured-project" data-category="mobile">
+                        <div class="stage">
+                            <div class="stage-bar"><i></i><i></i><i></i><em>Google Play</em></div>
+                            <div class="stage-screen stage-study">
+                                <p class="stage-kicker">Published Android app</p>
+                                <strong>Classes, notes, and live study sessions.</strong>
+                                <div class="stage-pills">
+                                    <span>Schedules</span>
+                                    <span>Group chat</span>
+                                    <span>Friends</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="project-copy">
+                            <div class="project-header">
+                                <h3>StudySinc</h3>
+                                <span class="project-tag">Published Android app</span>
+                            </div>
+                            <p class="project-description">
+                                Android student workspace for online classes, group chat, study documents, and live study rooms.
+                                The published app is built in Kotlin with Jetpack Compose, Firebase, and Room.
+                            </p>
+                            <div class="project-impact">
+                                <div>
+                                    <strong>Kind of app</strong>
+                                    <span>Android study collaboration app</span>
+                                </div>
+                                <div>
+                                    <strong>Data</strong>
+                                    <span>Firebase Auth, Firestore, Storage, and local Room</span>
+                                </div>
+                                <div>
+                                    <strong>Outcome</strong>
+                                    <span>Published on Google Play as com.prokreatives.studysync</span>
+                                </div>
+                            </div>
+                            <ul class="project-tech">
+                                <li>Kotlin</li>
+                                <li>Jetpack Compose</li>
+                                <li>Firebase</li>
+                                <li>Room</li>
+                                <li>Gradle</li>
+                                <li>LiveKit</li>
+                            </ul>
+                            <div class="project-links">
+                                <a href="https://play.google.com/store/apps/details?id=com.prokreatives.studysync&pcampaignid=web_share" target="_blank" rel="noreferrer">View on Google Play</a>
+                                <a href="https://github.com/Hlamulo-Ndhlovu/StudySinc" target="_blank" rel="noreferrer">GitHub</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="project-card featured-project" data-category="mvc website">
+                        <div class="stage">
+                            <div class="stage-bar"><i></i><i></i><i></i><em>autostockiq.onrender.com</em></div>
+                            <div class="stage-screen stage-stock">
+                                <p class="stage-kicker">Inventory · school ordering</p>
+                                <strong>Staff and schools, separate portals.</strong>
+                                <div class="stage-pills">
+                                    <span>Stock</span>
+                                    <span>Orders</span>
+                                    <span>Roles</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="project-copy">
+                            <div class="project-header">
+                                <h3>AutoStockIQ</h3>
+                                <span class="project-tag">Live on Render</span>
+                            </div>
+                            <p class="project-description">
+                                Inventory and procurement platform for Kwena ka Bobedi. Staff manage stock, school relationships,
+                                and order fulfilment. Schools register, order stationery, and track deliveries. Staff and schools
+                                use separate sign-in portals.
+                            </p>
+                            <div class="project-impact">
+                                <div>
+                                    <strong>Kind of app</strong>
+                                    <span>ASP.NET Core MVC web app with a public site</span>
+                                </div>
+                                <div>
+                                    <strong>Data</strong>
+                                    <span>Entity Framework Core and SQLite</span>
+                                </div>
+                                <div>
+                                    <strong>Delivery</strong>
+                                    <span>Docker image hosted on Render</span>
+                                </div>
+                            </div>
+                            <ul class="project-tech">
+                                <li>C#</li>
+                                <li>ASP.NET Core MVC</li>
+                                <li>Entity Framework Core</li>
+                                <li>SQLite</li>
+                                <li>Docker</li>
+                                <li>Render</li>
+                            </ul>
+                            <div class="project-links">
+                                <a href="https://autostockiq.onrender.com/" target="_blank" rel="noreferrer">View live site</a>
+                                <a href="https://github.com/Hlamulo-Ndhlovu/AutoStockIQ" target="_blank" rel="noreferrer">GitHub</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="project-card featured-project" data-category="mobile">
+                        <div class="stage">
+                            <div class="stage-bar"><i></i><i></i><i></i><em>Live · Paystack</em></div>
+                            <div class="stage-screen stage-pearts">
+                                <p class="stage-kicker">Dating app · Android · iOS</p>
+                                <strong>Purple Hearts</strong>
+                                <div class="stage-pills">
+                                    <span>Android</span>
+                                    <span>iOS</span>
+                                    <span>Paystack</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="project-copy">
+                            <div class="project-header">
+                                <h3>Purple Hearts</h3>
+                                <span class="project-tag is-upcoming">Live</span>
+                            </div>
+                            <p class="project-description">
+                                Live dating app for Android and iOS, with a Node.js backend.
+                                Payments run through Paystack as the payment gateway.
+                            </p>
+                            <div class="project-impact">
+                                <div>
+                                    <strong>Kind of app</strong>
+                                    <span>Dating app for Android and iOS</span>
+                                </div>
+                                <div>
+                                    <strong>Backend</strong>
+                                    <span>Node.js</span>
+                                </div>
+                                <div>
+                                    <strong>Payments</strong>
+                                    <span>Paystack, live</span>
+                                </div>
+                            </div>
+                            <ul class="project-tech">
+                                <li>Android</li>
+                                <li>iOS</li>
+                                <li>Node.js</li>
+                                <li>Paystack</li>
+                            </ul>
+                            <p class="project-status">Live · Paystack payments</p>
+                        </div>
+                    </article>
+
+                    <article class="project-card featured-project" data-category="mobile">
+                        <div class="stage">
+                            <div class="stage-bar"><i></i><i></i><i></i><em>Android</em></div>
+                            <div class="stage-screen stage-bank">
+                                <p class="stage-kicker">Personal finance</p>
+                                <strong>Budgeting, one quest at a time.</strong>
+                                <div class="stage-pills">
+                                    <span>Safe to spend</span>
+                                    <span>Streaks</span>
+                                    <span>Receipts</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="project-copy">
+                            <div class="project-header">
+                                <h3>BankSmart</h3>
+                                <span class="project-tag">Android app</span>
+                            </div>
+                            <p class="project-description">
+                                Android personal finance manager. It tracks spending, shows a safe-to-spend amount,
+                                and uses streaks, XP, and badges so logging expenses stays a habit. Users can add
+                                custom categories and attach receipt photos.
+                            </p>
+                            <div class="project-impact">
+                                <div>
+                                    <strong>Kind of app</strong>
+                                    <span>Android budgeting app</span>
+                                </div>
+                                <div>
+                                    <strong>Data</strong>
+                                    <span>Room on SQLite, plus Firebase</span>
+                                </div>
+                                <div>
+                                    <strong>Structure</strong>
+                                    <span>MVVM, with GitHub Actions builds and tests</span>
+                                </div>
+                            </div>
+                            <ul class="project-tech">
+                                <li>Kotlin</li>
+                                <li>Android</li>
+                                <li>Room</li>
+                                <li>Firebase</li>
+                                <li>Material 3</li>
+                                <li>Gradle</li>
+                            </ul>
+                            <div class="project-links">
+                                <a href="https://github.com/Hlamulo-Ndhlovu/BankSmart" target="_blank" rel="noreferrer">GitHub</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="project-card" data-category="website">
+                        <div class="mini-stage mini-cyber" aria-hidden="true">
+                            <strong>Stay safer online</strong>
+                            <div><span>Tips</span><span>Validation</span></div>
+                        </div>
                         <div class="project-header">
                             <h3>CyberWise RSA</h3>
-                            <span class="project-tag">Cybersecurity Assistant · MVC</span>
+                            <span class="project-tag">Awareness assistant</span>
                         </div>
                         <p class="project-description">
-                            Cybersecurity awareness assistant built as an MVC web app to guide users through safe online behavior, practical tips, and validated inputs.
+                            Cybersecurity awareness assistant for staying safer online. The same C# knowledge base ships
+                            as a Blazor WebAssembly chat in the browser and as a Windows desktop app in WPF on .NET 8.
+                            It covers everyday topics, a short quiz, and reminders.
                         </p>
                         <ul class="project-tech">
                             <li>C#</li>
-                            <li>ASP.NET MVC</li>
-                            <li>Razor views</li>
-                            <li>Input validation</li>
-                            <li>Security education</li>
+                            <li>.NET 8</li>
+                            <li>Blazor WebAssembly</li>
+                            <li>WPF</li>
+                            <li>GitHub Pages</li>
                         </ul>
                         <div class="project-links">
                             <a href="https://hlamulo-ndhlovu.github.io/CyberWiseRSA/" target="_blank" rel="noreferrer">View live</a>
+                            <a href="https://github.com/Hlamulo-Ndhlovu/CyberWiseRSA" target="_blank" rel="noreferrer">GitHub</a>
                         </div>
                     </article>
 
                     <article class="project-card" data-category="mvc">
+                        <div class="mini-stage mini-claim" aria-hidden="true">
+                            <strong>Monthly claims</strong>
+                            <div><span>Hours</span><span>Uploads</span></div>
+                        </div>
                         <div class="project-header">
                             <h3>Contract Monthly Claim System</h3>
                             <span class="project-tag">Claims Management · MVC</span>
                         </div>
                         <p class="project-description">
-                            ASP.NET Core MVC claim submission system for lecturers to capture monthly
-                            contract claims, upload supporting documents, and calculate totals from hours
-                            worked and hourly rates.
+                            ASP.NET Core 8 MVC system for independent-contractor lecturer claims. A claim moves from
+                            the lecturer to a programme coordinator, then an academic manager, and ends in an HR
+                            payments hub with batch payment runs, charts, and printable remittances.
                         </p>
                         <ul class="project-tech">
                             <li>C#</li>
-                            <li>ASP.NET Core MVC</li>
-                            <li>Bootstrap</li>
-                            <li>File uploads</li>
-                            <li>Form validation</li>
+                            <li>ASP.NET Core 8 MVC</li>
+                            <li>Entity Framework Core</li>
+                            <li>SQL Server</li>
+                            <li>Bootstrap 5</li>
+                            <li>Chart.js</li>
                         </ul>
                         <div class="project-links">
-                            <a href="https://agenda-thin-clarity-headers.trycloudflare.com" target="_blank" rel="noreferrer">View live</a>
+                            <a href="https://github.com/Hlamulo-Ndhlovu/CMCS" target="_blank" rel="noreferrer">GitHub</a>
                         </div>
                     </article>
 
                     <article class="project-card" data-category="website">
+                        <div class="mini-stage mini-move" aria-hidden="true">
+                            <strong>Move with a plan</strong>
+                            <div><span>Estimate</span><span>Book</span></div>
+                        </div>
                         <div class="project-header">
                             <h3>Let's Move Out</h3>
                             <span class="project-tag">Live Business Website · Website</span>
@@ -149,6 +386,7 @@
                         </ul>
                         <div class="project-links">
                             <a href="https://hlamulo-ndhlovu.github.io/lets-move-out/" target="_blank" rel="noreferrer">View live site</a>
+                            <a href="https://github.com/Hlamulo-Ndhlovu/lets-move-out" target="_blank" rel="noreferrer">GitHub</a>
                         </div>
                     </article>
                 </div>
