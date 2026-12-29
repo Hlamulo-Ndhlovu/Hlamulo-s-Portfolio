@@ -220,7 +220,7 @@
   });
 })();
 
-// Portfolio guide: ranked answers, follow-ups, prompts, and typed replies
+// Portfolio guide: Hlamulo facts, general programming answers, and full screen
 (function () {
   const toggle = document.getElementById("ai-toggle");
   const windowEl = document.getElementById("ai-window");
@@ -235,23 +235,40 @@
   let lastReply = null;
   let replyTimer = 0;
 
+  const toggleLabel = toggle.querySelector("span:last-child");
+  if (toggleLabel) toggleLabel.textContent = "Ask the AI";
+
   const status = windowEl.querySelector(".ai-assistant-header-text span");
-  if (status) status.textContent = "Online · projects, stack, and contact";
+  if (status) status.textContent = "Online · Hlamulo and programming";
+
+  input.placeholder = "Ask about Hlamulo or programming...";
 
   const welcome = messages.querySelector(".ai-message.ai");
   if (welcome) {
     welcome.textContent =
-      "I can walk you through Hlamulo's projects, including AutoStockIQ, BankSmart, and Purple Hearts, plus his stack and how to reach him.";
+      "Ask me about Hlamulo's projects, stack, and contact details, or about programming itself: languages, APIs, databases, Git, and how software is built.";
   }
 
   messages.setAttribute("aria-live", "polite");
 
+  const headerActions = document.createElement("div");
+  headerActions.className = "ai-assistant-actions";
+  const expandBtn = document.createElement("button");
+  expandBtn.type = "button";
+  expandBtn.className = "ai-assistant-expand";
+  expandBtn.textContent = "Full screen";
+  expandBtn.setAttribute("aria-pressed", "false");
+  headerActions.appendChild(expandBtn);
+  headerActions.appendChild(closeBtn);
+  windowEl.querySelector(".ai-assistant-header").appendChild(headerActions);
+
   const suggestions = document.createElement("div");
   suggestions.className = "ai-suggestions";
   const prompts = [
-    ["Purple Hearts", "What is Purple Hearts?"],
+    ["About Hlamulo", "Who is Hlamulo?"],
     ["Shipped work", "What has Hlamulo shipped?"],
-    ["Stack", "What is his technical stack?"],
+    ["What is an API?", "What is an API?"],
+    ["Explain OOP", "Explain object oriented programming"],
     ["Contact", "How do I contact Hlamulo?"],
   ];
   prompts.forEach(([label, question]) => {
@@ -263,14 +280,28 @@
   });
   windowEl.insertBefore(suggestions, windowEl.querySelector(".ai-assistant-footer"));
 
+  function setFullscreen(on) {
+    windowEl.classList.toggle("is-fullscreen", on);
+    document.body.classList.toggle("ai-fullscreen-open", on);
+    expandBtn.textContent = on ? "Exit full screen" : "Full screen";
+    expandBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    expandBtn.setAttribute("aria-label", on ? "Exit full screen" : "Open assistant full screen");
+  }
+
   function toggleWindow(open) {
     windowEl.classList.toggle("is-open", open);
     toggle.classList.toggle("is-hidden", open);
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) setFullscreen(false);
   }
 
   toggle.addEventListener("click", () => toggleWindow(!windowEl.classList.contains("is-open")));
   closeBtn.addEventListener("click", () => toggleWindow(false));
+  expandBtn.addEventListener("click", () => {
+    if (!windowEl.classList.contains("is-open")) toggleWindow(true);
+    setFullscreen(!windowEl.classList.contains("is-fullscreen"));
+    input.focus();
+  });
 
   function appendMessage(payload, who) {
     const div = document.createElement("div");
@@ -353,7 +384,7 @@
     cv:
       "The CV is a one-page employer document. Hlamulo is a full-stack developer who builds for Android and iOS, with Node.js on the backend. It leads with StudySinc on Google Play, AutoStockIQ on Render, Purple Hearts, and ProKreatives. The download file is Hlamulo's Resume.pdf.",
     askTopics:
-      "Ask about Purple Hearts, AutoStockIQ, BankSmart, StudySinc, ProKreatives, skills, education, the CV, or contact details. You can also say tell me more after an answer.",
+      "Ask about Hlamulo's projects, skills, education, CV, or contact details. You can also ask programming questions, such as what an API is, how Git works, or the difference between SQL and NoSQL. Say tell me more after an answer.",
   };
 
   const projectLink = [{ label: "Open Projects", href: "projects.html" }];
@@ -387,16 +418,59 @@
     { keys: ["contact", "email", "whatsapp", "reach", "github", "linkedin"], reply: () => ({ text: "Email " + knowledge.email + ". WhatsApp is +27 78 355 9141. GitHub is " + knowledge.github + ". LinkedIn is " + knowledge.linkedin + ".", links: [{ label: "Email", href: "mailto:hlamulondhlovu11@gmail.com" }, { label: "WhatsApp", href: "https://wa.me/27783559141" }, { label: "GitHub", href: "https://github.com/Hlamulo-Ndhlovu" }] }) },
     { keys: ["career", "objective", "internship", "junior", "hire me", "job"], reply: () => ({ text: knowledge.objective, links: [{ label: "Contact", href: "contact.html" }] }) },
     { keys: ["who is hlamulo", "about hlamulo", "summary", "overview", "tell me about him"], reply: () => ({ text: knowledge.summary + " " + knowledge.education + " " + knowledge.projects }) },
-    { keys: ["who are you", "your name", "what is your name"], reply: () => ({ text: "I'm the portfolio guide for " + knowledge.name + ", a " + knowledge.role + ". " + knowledge.askTopics }) },
+    { keys: ["who are you", "your name", "what is your name"], reply: () => ({ text: "I'm Hlamulo's portfolio assistant. I can explain his work and answer general programming questions. " + knowledge.askTopics }) },
     { keys: ["role", "what do you do", "what does he do", "specialize", "specialise"], reply: () => ({ text: knowledge.name + " is a " + knowledge.role + ". He builds for Android and iOS, uses Node.js on the backend, and ships MVC web systems. Purple Hearts is the live dating app for both Android and iOS." }) },
     { keys: ["reference"], reply: () => ({ text: "References are available on request." }) },
-    { keys: ["hello", "hi", "hey", "how are you"], reply: () => ({ text: "Hello. I can open Hlamulo's projects, explain Purple Hearts, or point you to his CV and contact details. " + knowledge.askTopics }) },
+    { keys: ["hello", "hi", "hey", "how are you"], reply: () => ({ text: "Hello. I can talk about Hlamulo's projects, or explain a programming topic. " + knowledge.askTopics }) },
     { keys: ["help", "what can i ask", "what can you", "topics"], reply: () => ({ text: knowledge.askTopics }) },
   ];
 
   function normalize(value) {
-    return value.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9.\s]/g, " ").replace(/\s+/g, " ").trim();
+    return value.toLowerCase().replace(/c#/g, "csharp").replace(/['’]/g, "").replace(/[^a-z0-9.\s]/g, " ").replace(/\s+/g, " ").trim();
   }
+
+  const programmingTopics = [
+    { keys: ["what is programming", "what is coding", "learn to code", "how to start programming"], text: "Programming is writing instructions a computer can follow. You start with one language, practice small programs, and learn how data, decisions, and repetition fit together. Python and JavaScript are common first languages. Hlamulo's own work uses C#, Kotlin, Java, JavaScript, SQL, and Node.js." },
+    { keys: ["python"], text: "Python is a readable general-purpose language used for automation, web backends, data work, and scripting. It uses indentation to mark blocks, and it runs through an interpreter. A tiny example is: print('Hello')." },
+    { keys: ["javascript", "js"], text: "JavaScript is the language of the browser. It updates pages, handles clicks and forms, and can also run on a server with Node.js. Hlamulo uses JavaScript on sites such as ProKreatives and Let's Move Out, and Node.js on Purple Hearts." },
+    { keys: ["typescript"], text: "TypeScript is JavaScript with types. The types catch mistakes before the code runs, and the TypeScript compiler turns the code into plain JavaScript." },
+    { keys: ["java"], text: "Java is a compiled, object-oriented language that runs on the Java Virtual Machine. It is widely used for Android, backend services, and large business systems. A class holds the data and the methods that work on that data." },
+    { keys: ["kotlin"], text: "Kotlin is a modern language that runs on the Java Virtual Machine and is the preferred language for Android. It is more concise than Java and works with Jetpack Compose for UI. Hlamulo uses Kotlin and Jetpack Compose on StudySinc and BankSmart." },
+    { keys: ["c#", "csharp", "c sharp"], text: "C# is a language from Microsoft, used with .NET for web apps, desktop apps, and APIs. Hlamulo uses C# with ASP.NET Core MVC on AutoStockIQ and the Contract Monthly Claim System, and with Blazor and WPF on CyberWise RSA." },
+    { keys: ["node.js", "nodejs", "node js"], text: "Node.js lets JavaScript run outside the browser, usually as a backend. It handles requests, talks to a database, and returns JSON. Hlamulo uses Node.js as the backend for Purple Hearts." },
+    { keys: ["sql"], text: "SQL is the language used to read and change data in a relational database. SELECT reads rows, INSERT adds them, UPDATE changes them, and DELETE removes them. Tables are linked with keys so the same fact is not stored in many places." },
+    { keys: ["html"], text: "HTML is the structure of a web page. Elements such as headings, paragraphs, links, forms, and images tell the browser what is on the page. CSS then styles that structure, and JavaScript adds behaviour." },
+    { keys: ["css"], text: "CSS controls how a page looks: colour, spacing, layout, and responsive behaviour. Flexbox and Grid are the usual layout tools. A media query changes the layout when the screen is narrow." },
+    { keys: ["swift"], text: "Swift is Apple's language for iOS, iPadOS, and macOS apps. It is designed to be safe and readable, and it is commonly used with SwiftUI or UIKit." },
+    { keys: ["variable"], text: "A variable is a named place that stores a value, such as a name, a count, or a true-or-false flag. The program can read that value later and change it when the rules allow." },
+    { keys: ["function", "method"], text: "A function is a named block of code that does one job. It can take inputs, called parameters, and return a result. Methods are functions that belong to an object or a class." },
+    { keys: ["loop", "for loop", "while loop"], text: "A loop repeats work. A for loop is useful when you know the items or the count. A while loop repeats while a condition stays true. Every loop needs a way to stop." },
+    { keys: ["array", "list"], text: "An array, or list, stores several values in order. You can read an item by its index, add items, and loop through the collection. The first index is usually 0." },
+    { keys: ["object oriented", "oop", "class and object", "encapsulation", "inheritance", "polymorphism"], text: "Object-oriented programming groups data and behaviour into objects. A class is the blueprint, and an object is one instance of that class. Encapsulation keeps internal details private. Inheritance lets one class reuse another. Polymorphism lets different classes respond to the same call in their own way." },
+    { keys: ["api", "rest api", "rest"], text: "An API is a contract that lets one program ask another for data or an action. A REST API usually uses HTTP: GET reads, POST creates, PUT or PATCH updates, and DELETE removes. The data is often JSON." },
+    { keys: ["http", "https", "status code"], text: "HTTP is the protocol browsers and servers use to exchange requests and responses. HTTPS encrypts that traffic. Common status codes are 200 for success, 404 when a resource is missing, and 500 when the server fails." },
+    { keys: ["json"], text: "JSON is a text format for structured data. It uses objects with named fields and arrays of values. APIs often send JSON because both browsers and servers can read it easily." },
+    { keys: ["git", "github", "version control", "pull request", "commit"], text: "Git records changes to code over time. A commit is a saved snapshot. A branch lets you work without changing the main line. GitHub hosts the repository, and a pull request is a request to review and merge a branch." },
+    { keys: ["database", "relational database", "sql server", "sqlite"], text: "A database stores information so an application can save it and find it later. A relational database keeps data in tables with rows and columns, and SQL is used to query those tables. MySQL, SQL Server, and SQLite are relational databases." },
+    { keys: ["nosql", "sql vs nosql", "difference between sql and nosql"], text: "SQL databases store data in related tables with a fixed schema. NoSQL databases store data in other shapes, such as documents or key-value pairs, and they are often chosen when the data changes shape or must scale across many machines. Firestore, used by StudySinc, is a document database." },
+    { keys: ["frontend", "front end", "backend", "back end", "full stack", "full-stack"], text: "The frontend is what a person sees and uses. The backend is the server, database, and rules behind it. A full-stack developer works on both sides and on how they connect." },
+    { keys: ["mvc", "model view controller"], text: "MVC splits an app into three parts. The model holds data and rules. The view shows the screen. The controller receives the request and decides what happens next. ASP.NET Core MVC uses this pattern." },
+    { keys: ["algorithm"], text: "An algorithm is a clear sequence of steps that solves a problem. Searching a list, sorting names, and calculating a price are algorithms. A good algorithm is correct, and it stays practical as the input grows." },
+    { keys: ["data structure", "stack", "queue", "hash map", "dictionary"], text: "A data structure is a way to organise data. An array keeps items in order. A stack takes the last item first. A queue takes the first item first. A hash map, or dictionary, finds a value quickly from a key." },
+    { keys: ["recursion"], text: "Recursion is when a function calls itself to solve a smaller version of the same problem. It needs a base case that stops the calls. Without that stop, the calls continue until the program runs out of stack space." },
+    { keys: ["async", "asynchronous", "promise", "await"], text: "Asynchronous code lets a program start a slow task, such as a network request, and keep working while it waits. In JavaScript, a Promise represents a result that will arrive later, and await pauses that function until the Promise finishes." },
+    { keys: ["debug", "debugging", "bug"], text: "Debugging is finding why a program does not behave as expected. Read the error, reproduce the problem, check the inputs, and inspect the values at the point where the result goes wrong. Fix one cause at a time, then test again." },
+    { keys: ["testing", "unit test", "unit tests"], text: "A test checks that code still does what it should. A unit test checks one function or class in isolation. Running tests after a change catches breakages before users see them." },
+    { keys: ["compiler", "interpreter"], text: "A compiler translates source code into another form, often machine code or bytecode, before the program runs. An interpreter runs the source more directly. Java and C# are compiled to bytecode, then run by a virtual machine. Python is usually interpreted." },
+    { keys: ["framework", "library"], text: "A library is code you call when you need it. A framework calls your code and controls the flow of the application. ASP.NET Core and Jetpack Compose are frameworks. A small date helper is a library." },
+    { keys: ["authentication", "authorization", "login"], text: "Authentication checks who a user is, usually with a sign-in. Authorization checks what that signed-in user is allowed to do. A safe app verifies both on the server, and it never trusts the browser alone." },
+    { keys: ["encryption", "hashing", "password hash"], text: "Encryption scrambles data so only someone with the key can read it. Hashing turns a value into a fingerprint that is not meant to be reversed. Passwords should be stored as salted hashes, never as plain text." },
+    { keys: ["html css javascript", "how a website works", "how websites work"], text: "A website usually starts with HTML for structure, CSS for appearance, and JavaScript for behaviour. The browser requests those files from a server, builds the page, and then responds to clicks and form input." },
+    { keys: ["android"], text: "Android apps are commonly written in Kotlin. Jetpack Compose builds the screens, and the app can store data locally with Room or sync it with a backend such as Firebase." },
+    { keys: ["crud"], text: "CRUD stands for create, read, update, and delete. Most apps that store records need those four operations, whether the data lives in SQL, a document database, or an API." },
+    { keys: ["docker"], text: "Docker packages an application and its dependencies into an image. A container runs that image the same way on a laptop or a host such as Render. AutoStockIQ is packaged with Docker." },
+    { keys: ["normalization", "normalisation", "1nf", "2nf", "3nf"], text: "Normalization organises database tables so each fact is stored once. First normal form keeps values atomic. Second normal form removes partial dependence on a composite key. Third normal form removes dependence on non-key columns. The goal is accurate data and fewer update mistakes." },
+  ];
 
   function getAnswer(rawQuestion) {
     const q = normalize(rawQuestion);
@@ -405,8 +479,10 @@
       return { text: "Here is that again, a little more directly.\n" + (typeof lastReply === "string" ? lastReply : lastReply.text), links: lastReply.links || projectLink };
     }
 
-    let best = null;
-    let bestScore = 0;
+    if (/(how to|help me|write).*(hack|exploit|malware|ransomware|keylogger|steal password|ddos)/.test(q)) {
+      return { text: "I can explain defensive programming, authentication, and secure data handling. I cannot help with breaking into systems or writing malware." };
+    }
+
     function matches(haystack, key) {
       if (key.length <= 3) {
         const escaped = key.replace(/[.]/g, "\\.");
@@ -415,19 +491,33 @@
       return haystack.includes(key);
     }
 
-    intents.forEach((intent) => {
-      intent.keys.forEach((key) => {
-        if (matches(q, key) && key.length > bestScore) {
-          best = intent;
-          bestScore = key.length;
-        }
+    function bestMatch(list) {
+      let best = null;
+      let bestScore = 0;
+      list.forEach((item) => {
+        item.keys.forEach((key) => {
+          if (matches(q, key) && key.length > bestScore) {
+            best = item;
+            bestScore = key.length;
+          }
+        });
       });
-    });
-
-    if (!best) {
-      return { text: "I don't have that exact detail in the portfolio. " + knowledge.askTopics };
+      return best;
     }
-    return best.reply();
+
+    const aboutHim = /\b(hlamulo|his|him|portfolio|resume|cv|hire|contact|whatsapp)\b/.test(q);
+    const projectHit = bestMatch(intents.filter((intent) => intent.keys.some((key) => key.length > 4 && !["project", "projects", "portfolio", "programming", "database", "website", "websites", "android", "kotlin", "security", "github"].includes(key))));
+    const programmingHit = bestMatch(programmingTopics);
+    const portfolioHit = bestMatch(intents);
+    const asksConcept = /^(what is|whats|explain|define|how does|how do|difference between|tell me about)\b/.test(q);
+
+    if (projectHit && !asksConcept) return projectHit.reply();
+    if (aboutHim && portfolioHit) return portfolioHit.reply();
+    if (programmingHit && (asksConcept || !portfolioHit || !aboutHim)) return { text: programmingHit.text };
+    if (portfolioHit) return portfolioHit.reply();
+    if (programmingHit) return { text: programmingHit.text };
+
+    return { text: "I can answer that if you ask it as a programming question or as a question about Hlamulo. " + knowledge.askTopics };
   }
 
   function ask(raw) {
@@ -463,6 +553,10 @@
     }
   });
   document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && windowEl.classList.contains("is-fullscreen")) {
+      setFullscreen(false);
+      return;
+    }
     if (event.key === "Escape" && windowEl.classList.contains("is-open")) toggleWindow(false);
   });
   toggle.addEventListener("click", () => {
