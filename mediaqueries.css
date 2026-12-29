@@ -86,7 +86,7 @@
     }
 
     .work-lead {
-        grid-row: auto;
+        grid-column: auto;
     }
 
     .featured-project {

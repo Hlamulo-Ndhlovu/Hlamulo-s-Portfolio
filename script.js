@@ -337,7 +337,7 @@
     cmcs:
       "CMCS is a Contract Monthly Claim System, an ASP.NET Core 8 MVC app in C#. It uses Entity Framework Core, SQL Server locally, Bootstrap 5, and Chart.js. Lecturer claims move through a programme coordinator and an academic manager, then into an HR payments hub. The source is github.com/Hlamulo-Ndhlovu/CMCS.",
     studysinc:
-      "StudySinc is an Android student workspace published on Google Play as com.prokreatives.studysync. The repository is Kotlin with Jetpack Compose, Firebase Auth, Firestore, Storage, and Cloud Messaging, plus Room, Retrofit, LiveKit, and Gradle. Students use it for classes, group chat, study documents, and live study rooms.",
+      "StudySinc is an Android student workspace published on Google Play as com.prokreatives.studysync. The repository is Kotlin with Jetpack Compose, Firebase Auth, Firestore, Storage, and Cloud Messaging, plus Room, Retrofit, LiveKit, and Gradle. Study tasks keep a Room copy on the device and a Firestore copy for the signed-in user. Group messages, typing, and files are limited to group members. GitHub Actions runs the unit tests and builds a debug APK.",
     cyberwise:
       "CyberWise RSA is a cybersecurity awareness assistant written in C#. The browser version is Blazor WebAssembly on GitHub Pages, and the Windows version is a WPF desktop app on .NET 8. Both share the same knowledge base, quiz, and reminders. The source is github.com/Hlamulo-Ndhlovu/CyberWiseRSA.",
     gasoline:
@@ -351,7 +351,7 @@
     objective:
       "Hlamulo is looking for a Junior Software Developer, Mobile Developer, Full stack Developer, or internship opportunity where he can apply his programming knowledge, gain industry experience, and contribute to real-world software solutions.",
     cv:
-      "You can download Hlamulo's resume from the portfolio. The download file is Hlamulo's Resume.pdf.",
+      "The CV is a one-page employer document. Hlamulo is a full-stack developer who builds for Android and iOS, with Node.js on the backend. It leads with StudySinc on Google Play, AutoStockIQ on Render, Purple Hearts, and ProKreatives. The download file is Hlamulo's Resume.pdf.",
     askTopics:
       "Ask about Purple Hearts, AutoStockIQ, BankSmart, StudySinc, ProKreatives, skills, education, the CV, or contact details. You can also say tell me more after an answer.",
   };
@@ -388,7 +388,7 @@
     { keys: ["career", "objective", "internship", "junior", "hire me", "job"], reply: () => ({ text: knowledge.objective, links: [{ label: "Contact", href: "contact.html" }] }) },
     { keys: ["who is hlamulo", "about hlamulo", "summary", "overview", "tell me about him"], reply: () => ({ text: knowledge.summary + " " + knowledge.education + " " + knowledge.projects }) },
     { keys: ["who are you", "your name", "what is your name"], reply: () => ({ text: "I'm the portfolio guide for " + knowledge.name + ", a " + knowledge.role + ". " + knowledge.askTopics }) },
-    { keys: ["role", "what do you do", "what does he do", "specialize", "specialise"], reply: () => ({ text: knowledge.name + " is a " + knowledge.role + ". He builds Android apps, MVC web systems, and Purple Hearts, a live dating app for Android and iOS." }) },
+    { keys: ["role", "what do you do", "what does he do", "specialize", "specialise"], reply: () => ({ text: knowledge.name + " is a " + knowledge.role + ". He builds for Android and iOS, uses Node.js on the backend, and ships MVC web systems. Purple Hearts is the live dating app for both Android and iOS." }) },
     { keys: ["reference"], reply: () => ({ text: "References are available on request." }) },
     { keys: ["hello", "hi", "hey", "how are you"], reply: () => ({ text: "Hello. I can open Hlamulo's projects, explain Purple Hearts, or point you to his CV and contact details. " + knowledge.askTopics }) },
     { keys: ["help", "what can i ask", "what can you", "topics"], reply: () => ({ text: knowledge.askTopics }) },
