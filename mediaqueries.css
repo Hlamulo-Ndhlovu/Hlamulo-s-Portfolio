@@ -124,6 +124,17 @@
         padding: 0;
     }
 
+    .ai-assistant-window {
+        right: 0.6rem;
+        left: 0.6rem;
+        width: auto;
+        height: min(78vh, 640px);
+    }
+
+    .ai-assistant-expand {
+        padding-inline: 0.65rem;
+    }
+
     .hero-meta {
         grid-template-columns: minmax(0, 1fr);
     }

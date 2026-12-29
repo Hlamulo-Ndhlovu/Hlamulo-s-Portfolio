@@ -239,7 +239,7 @@
   if (toggleLabel) toggleLabel.textContent = "Ask the AI";
 
   const status = windowEl.querySelector(".ai-assistant-header-text span");
-  if (status) status.textContent = "Online · Hlamulo and programming";
+  if (status) status.textContent = "Online";
 
   input.placeholder = "Ask about Hlamulo or programming...";
 
@@ -286,7 +286,30 @@
     expandBtn.textContent = on ? "Exit full screen" : "Full screen";
     expandBtn.setAttribute("aria-pressed", on ? "true" : "false");
     expandBtn.setAttribute("aria-label", on ? "Exit full screen" : "Open assistant full screen");
+
+    const active = document.fullscreenElement === windowEl;
+    if (on && !active && windowEl.requestFullscreen) {
+      windowEl.requestFullscreen().catch(() => {});
+    } else if (!on && active && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
   }
+
+  document.addEventListener("fullscreenchange", () => {
+    if (document.fullscreenElement === windowEl) {
+      windowEl.classList.add("is-fullscreen");
+      document.body.classList.add("ai-fullscreen-open");
+      expandBtn.textContent = "Exit full screen";
+      expandBtn.setAttribute("aria-pressed", "true");
+      return;
+    }
+    if (windowEl.classList.contains("is-fullscreen") && !document.fullscreenElement) {
+      windowEl.classList.remove("is-fullscreen");
+      document.body.classList.remove("ai-fullscreen-open");
+      expandBtn.textContent = "Full screen";
+      expandBtn.setAttribute("aria-pressed", "false");
+    }
+  });
 
   function toggleWindow(open) {
     windowEl.classList.toggle("is-open", open);
