@@ -74,6 +74,13 @@
       links: [{ label: "Open the demo", href: "automation.html" }],
     },
     {
+      id: "pulseops",
+      source: "PulseOps AI project notes",
+      title: "PulseOps AI",
+      text: "PulseOps AI is a live operations dashboard. It posts a workflow payload to an n8n Cloud webhook, shows the AI result, and keeps a run log in the browser. Mock Mode keeps the demo working if n8n is offline.",
+      links: [{ label: "Open live site", href: "https://hlamulo-ndhlovu.github.io/PulseOps-AI/" }],
+    },
+    {
       id: "contact",
       source: "Contact details",
       title: "Contact",

@@ -13,8 +13,8 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
 
     <!-- Styles -->
-    <link rel="stylesheet" href="style.css?v=6" />
-    <link rel="stylesheet" href="mediaqueries.css?v=6" />
+    <link rel="stylesheet" href="style.css?v=7" />
+    <link rel="stylesheet" href="mediaqueries.css?v=7" />
 </head>
 <body>
     <!-- Header / Navigation -->
@@ -63,6 +63,7 @@
                     <span>Android and iOS</span>
                     <span>C# and secure data</span>
                     <span>Lead triage automation</span>
+                    <span>PulseOps AI</span>
                 </div>
                 <div class="hero-actions">
                     <a href="projects.html" class="btn primary">View Technical Proof</a>
@@ -90,7 +91,7 @@
   <span class="tok-key">mobile</span>: [<span class="tok-str">"Kotlin"</span>, <span class="tok-str">"Jetpack Compose"</span>, <span class="tok-str">"Android"</span>, <span class="tok-str">"iOS"</span>],
   <span class="tok-key">systems</span>: [<span class="tok-str">"C#"</span>, <span class="tok-str">"ASP.NET"</span>, <span class="tok-str">"Node.js"</span>, <span class="tok-str">"SQL"</span>],
   <span class="tok-key">shipped</span>: [<span class="tok-str">"StudySinc"</span>, <span class="tok-str">"CyberWise RSA"</span>, <span class="tok-str">"ProKreatives"</span>],
-  <span class="tok-key">automation</span>: [<span class="tok-str">"n8n"</span>, <span class="tok-str">"LLM classify"</span>, <span class="tok-str">"retrieval"</span>, <span class="tok-str">"tool actions"</span>, <span class="tok-str">"JSON checks"</span>, <span class="tok-str">"human approval"</span>]
+  <span class="tok-key">automation</span>: [<span class="tok-str">"n8n"</span>, <span class="tok-str">"PulseOps AI"</span>, <span class="tok-str">"LLM classify"</span>, <span class="tok-str">"retrieval"</span>, <span class="tok-str">"JSON checks"</span>, <span class="tok-str">"human approval"</span>]
 };</code></pre>
                 </div>
             </div>
@@ -109,7 +110,7 @@
                 </div>
                 <div>
                     <span class="hero-label">Workflow</span>
-                    <span class="hero-value">Git branches · Pull requests · Lead triage demo</span>
+                    <span class="hero-value">Git branches · Pull requests · PulseOps AI</span>
                 </div>
             </div>
         </section>
@@ -124,10 +125,34 @@
         <section class="section" id="work">
             <div class="section-header">
                 <h2>Selected work</h2>
-                <p>Live products you can open, including the lead triage automation on this site.</p>
+                <p>Live products you can open, including PulseOps AI and the lead triage automation on this site.</p>
             </div>
             <div class="work-grid">
                 <article class="work-card work-lead">
+                    <div class="stage">
+                        <div class="stage-bar"><i></i><i></i><i></i><em>PulseOps AI</em></div>
+                        <div class="stage-screen stage-cyber">
+                            <p class="stage-kicker">Live operations hub</p>
+                            <strong>Build, fire, inspect.</strong>
+                            <div class="stage-pills">
+                                <span>n8n</span>
+                                <span>LLM</span>
+                                <span>JSON</span>
+                                <span>Audit</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="work-meta">
+                        <span class="work-index">01 — Automation</span>
+                        <h3>PulseOps AI</h3>
+                        <p>A live operations dashboard. It posts a workflow payload to n8n, shows the AI result, and keeps a searchable run log in the browser.</p>
+                        <div class="work-links">
+                            <a href="https://hlamulo-ndhlovu.github.io/PulseOps-AI/" target="_blank" rel="noreferrer">Open live site</a>
+                            <a href="https://github.com/Hlamulo-Ndhlovu/PulseOps-AI" target="_blank" rel="noreferrer">View code</a>
+                        </div>
+                    </div>
+                </article>
+                <article class="work-card">
                     <div class="stage">
                         <div class="stage-bar"><i></i><i></i><i></i><em>automation.html</em></div>
                         <div class="stage-screen stage-cyber">
@@ -142,7 +167,7 @@
                         </div>
                     </div>
                     <div class="work-meta">
-                        <span class="work-index">01 — Automation</span>
+                        <span class="work-index">02 — Automation</span>
                         <h3>Lead triage pipeline</h3>
                         <p>The inquiry goes to an n8n Cloud webhook. The workflow checks the fields, redacts personal data, uses an LLM to classify the intent, and waits for a person to approve the reply.</p>
                         <div class="work-links">
@@ -165,7 +190,7 @@
                         </div>
                     </div>
                     <div class="work-meta">
-                        <span class="work-index">02 — Deployed website</span>
+                        <span class="work-index">03 — Deployed website</span>
                         <h3>ProKreatives</h3>
                         <p>Multi-page company site on its own domain. The contact form checks the name, email, service, and a short brief, then opens the visitor’s email app. The site does not store the message.</p>
                         <div class="work-links">
@@ -368,7 +393,7 @@
         </div>
     </div>
 
-    <script src="automation.js?v=6"></script>
-    <script src="script.js?v=6"></script>
+    <script src="automation.js?v=7"></script>
+    <script src="script.js?v=7"></script>
 </body>
 </html>
