@@ -234,6 +234,7 @@
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let lastReply = null;
   let replyTimer = 0;
+  let pendingTool = null;
 
   const toggleLabel = toggle.querySelector("span:last-child");
   if (toggleLabel) toggleLabel.textContent = "Ask the AI";
@@ -246,7 +247,7 @@
   const welcome = messages.querySelector(".ai-message.ai");
   if (welcome) {
     welcome.textContent =
-      "Ask me about Hlamulo's projects, stack, and contact details, or about programming itself: languages, APIs, databases, Git, and how software is built.";
+      "Ask me about Hlamulo's projects, stack, and contact details, or about programming itself. You can also say schedule a 15-minute intro call, or send a job spec.";
   }
 
   messages.setAttribute("aria-live", "polite");
@@ -270,6 +271,8 @@
     ["What is an API?", "What is an API?"],
     ["Explain OOP", "Explain object oriented programming"],
     ["Contact", "How do I contact Hlamulo?"],
+    ["Schedule a call", "Schedule a 15-minute intro call"],
+    ["Automation", "How does the lead triage automation work?"],
   ];
   prompts.forEach(([label, question]) => {
     const button = document.createElement("button");
@@ -383,7 +386,9 @@
     banksmart:
       "BankSmart is an Android personal finance app in Kotlin. It uses Room on SQLite, Firebase, Material Design 3, and Gradle, with an MVVM structure. Features include a safe-to-spend view, streaks, badges, custom categories, and receipt photos. The source is github.com/Hlamulo-Ndhlovu/BankSmart.",
     projects:
-      "The project list includes ProKreatives at prokreatives.co.za (HTML, CSS, JavaScript, GitHub Pages), AutoStockIQ on Render (C#, ASP.NET Core MVC, Entity Framework Core, SQLite, Docker), StudySinc on Google Play (Kotlin, Jetpack Compose, Firebase, Room), Purple Hearts (live dating app for Android and iOS, with Node.js, Paystack, and a MySQL database created with Oracle), BankSmart (Kotlin Android finance app), CyberWise RSA (C#, Blazor WebAssembly and WPF on .NET 8), the Contract Monthly Claim System (ASP.NET Core 8 MVC, Entity Framework Core, SQL Server, Bootstrap, Chart.js), and Let's Move Out (HTML, CSS, JavaScript).",
+      "The project list includes ProKreatives at prokreatives.co.za (HTML, CSS, JavaScript, GitHub Pages), AutoStockIQ on Render (C#, ASP.NET Core MVC, Entity Framework Core, SQLite, Docker), StudySinc on Google Play (Kotlin, Jetpack Compose, Firebase, Room), Purple Hearts (live dating app for Android and iOS, with Node.js, Paystack, and a MySQL database created with Oracle), BankSmart (Kotlin Android finance app), CyberWise RSA (C#, Blazor WebAssembly and WPF on .NET 8), the Contract Monthly Claim System (ASP.NET Core 8 MVC, Entity Framework Core, SQL Server, Bootstrap, Chart.js), Let's Move Out (HTML, CSS, JavaScript), and the lead triage automation demo on this site.",
+    automation:
+      "The lead triage demo takes an inquiry, checks the fields, redacts emails, phone numbers, and South African ID numbers, classifies the intent, writes structured JSON, drafts a reply, and waits for a person to approve the email. The form posts to an n8n Cloud webhook. An LLM classifies the redacted note and drafts the reply. If the model fails, rules classify the note. If n8n is not reachable, the browser runs the same checks. The assistant can also prepare a 15-minute intro call or a job-spec email after it validates the details. When a question about Hlamulo is thin on the usual topic match, it retrieves the closest CV or project note stored with this site and names the source.",
     prokreatives:
       "ProKreatives is a deployed company website at prokreatives.co.za. It presents a technology partner for product engineering, cloud platforms, cybersecurity, data and AI, and marketing. The multi-page site includes capabilities, teams, method, and contact, and it is published on a custom domain. The source is github.com/Hlamulo-Ndhlovu/ProKreatives.",
     letsMoveOut:
@@ -403,16 +408,17 @@
     competencies:
       "His key competencies include problem solving, analytical thinking, debugging, testing, team collaboration, time management, willingness to learn, secure input handling, and practical software design.",
     objective:
-      "Hlamulo is looking for a Junior Software Developer, Mobile Developer, Full stack Developer, or internship opportunity where he can apply his programming knowledge, gain industry experience, and contribute to real-world software solutions.",
+      "Hlamulo is looking for a Junior Software Developer, Mobile Developer, Full stack Developer, AI automation, or internship opportunity where he can apply his programming knowledge, gain industry experience, and contribute to real-world software solutions.",
     cv:
       "The CV is a one-page employer document. Hlamulo is a full-stack developer who builds for Android and iOS, with Node.js on the backend. It leads with StudySinc on Google Play, AutoStockIQ on Render, Purple Hearts, and ProKreatives. The download file is Hlamulo's Resume.pdf.",
     askTopics:
-      "Ask about Hlamulo's projects, skills, education, CV, or contact details. You can also ask programming questions, such as what an API is, how Git works, or the difference between SQL and NoSQL. Say tell me more after an answer.",
+      "Ask about Hlamulo's projects, skills, education, CV, contact details, or the lead triage automation. You can also ask programming questions, schedule a 15-minute intro call, or send a job spec. Say tell me more after an answer.",
   };
 
   const projectLink = [{ label: "Open Projects", href: "projects.html" }];
 
   const intents = [
+    { keys: ["lead triage", "automation demo", "automation", "triage pipeline"], reply: () => ({ text: knowledge.automation, links: [{ label: "Open automation", href: "automation.html" }] }) },
     { keys: ["purple hearts", "purple heart", "purple pearts", "purple peart", "paystack", "dating", "oracle", "mysql", "pearts", "hearts"], reply: () => ({ text: knowledge.purple, links: projectLink }) },
     { keys: ["autostock", "auto stock", "render", "kwena"], reply: () => ({ text: knowledge.autostock, links: [{ label: "Live on Render", href: "https://autostockiq.onrender.com/" }, { label: "GitHub", href: "https://github.com/Hlamulo-Ndhlovu/AutoStockIQ" }] }) },
     { keys: ["banksmart", "bank smart", "budget"], reply: () => ({ text: knowledge.banksmart, links: [{ label: "GitHub", href: "https://github.com/Hlamulo-Ndhlovu/BankSmart" }] }) },
@@ -493,7 +499,87 @@
     { keys: ["crud"], text: "CRUD stands for create, read, update, and delete. Most apps that store records need those four operations, whether the data lives in SQL, a document database, or an API." },
     { keys: ["docker"], text: "Docker packages an application and its dependencies into an image. A container runs that image the same way on a laptop or a host such as Render. AutoStockIQ is packaged with Docker." },
     { keys: ["normalization", "normalisation", "1nf", "2nf", "3nf"], text: "Normalization organises database tables so each fact is stored once. First normal form keeps values atomic. Second normal form removes partial dependence on a composite key. Third normal form removes dependence on non-key columns. The goal is accurate data and fewer update mistakes." },
+    { keys: ["workflow automation", "what is automation", "business automation"], text: "Workflow automation takes a repeated business step and runs it as a checked sequence: a trigger, validation, a decision, and an action such as saving a record or preparing a message. A reliable flow keeps a person in the loop when the result should not be sent automatically." },
+    { keys: ["document retrieval", "grounded answer", "what is retrieval"], text: "Retrieval means the assistant looks up stored documents and answers from the closest passage, instead of relying only on a memorised reply. Naming the source makes it easier to check the answer against the original note." },
   ];
+
+  function automationApi() {
+    return window.HlamuloAutomation || null;
+  }
+
+  function extractEmail(text) {
+    const match = String(text || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+    return match ? match[0] : "";
+  }
+
+  function finishSchedule(details) {
+    const api = automationApi();
+    const summary =
+      "Intro call request\nName: " + details.name +
+      "\nEmail: " + details.email +
+      "\nPreferred time: " + details.time +
+      "\nLength: 15 minutes";
+    return {
+      text: "The call request is ready.\n" + summary + "\nNothing is sent until you open the email or WhatsApp message and send it.",
+      links: [
+        { label: "Open email", href: api.mailtoLink("15-minute intro call", summary) },
+        { label: "Open WhatsApp", href: api.whatsappLink(summary) },
+      ],
+    };
+  }
+
+  function handlePending(raw) {
+    const api = automationApi();
+    if (!pendingTool || !api) return null;
+    if (/^(cancel|stop|never mind|nevermind)$/i.test(String(raw || "").trim())) {
+      pendingTool = null;
+      return { text: "Cancelled. No message was prepared." };
+    }
+    if (pendingTool === "schedule") {
+      const email = extractEmail(raw);
+      const timeMatch = String(raw).match(/\b((?:mon|tues|wednes|thurs|fri|satur|sun)day\b[^,\n]*|\d{1,2}(?::\d{2})?\s*(?:am|pm)|tomorrow[^,\n]*|today[^,\n]*)/i);
+      const time = timeMatch ? timeMatch[0].trim() : "";
+      let name = String(raw);
+      if (email) name = name.replace(email, " ");
+      if (time) name = name.replace(new RegExp(time.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), " ");
+      name = name.replace(/\b(name|email|time|preferred|call|intro|schedule|please|my|is)\b/gi, " ").replace(/[,:]/g, " ").replace(/\s+/g, " ").trim();
+      if (!email || !api.validEmail(email)) {
+        return { text: "I still need a valid email, plus your name and a preferred time. Example: Thabo Mokoena, thabo@example.com, Friday 10:00. Say cancel to stop." };
+      }
+      if (name.length < 2) {
+        return { text: "I have the email. Send your name and a preferred time as well. Say cancel to stop." };
+      }
+      if (!time) {
+        return { text: "I have the name and email. Add a preferred time, such as Friday 10:00. Say cancel to stop." };
+      }
+      pendingTool = null;
+      return finishSchedule({ name: name, email: email, time: time });
+    }
+    if (pendingTool === "jobspec") {
+      const spec = String(raw || "").trim();
+      if (spec.length < 40) {
+        return { text: "Paste the role and the job spec in at least 40 characters. Say cancel to stop." };
+      }
+      pendingTool = null;
+      const summary = "Job spec for Hlamulo\n\n" + spec.slice(0, 1200);
+      return {
+        text: "The job spec is ready to send.\nSummary: " + spec.slice(0, 180) + (spec.length > 180 ? "..." : "") + "\nNothing is sent until you open the email and send it.",
+        links: [{ label: "Open email", href: api.mailtoLink("Job spec for Hlamulo", summary) }],
+      };
+    }
+    return null;
+  }
+
+  function groundedReply(raw) {
+    const api = automationApi();
+    if (!api) return null;
+    const hits = api.retrieve(raw, 2);
+    if (!hits.length || hits[0].score < 3) return null;
+    return {
+      text: hits[0].text + " Source: " + hits[0].source + ".",
+      links: hits[0].links,
+    };
+  }
 
   function getAnswer(rawQuestion) {
     const q = normalize(rawQuestion);
@@ -504,6 +590,21 @@
 
     if (/(how to|help me|write).*(hack|exploit|malware|ransomware|keylogger|steal password|ddos)/.test(q)) {
       return { text: "I can explain defensive programming, authentication, and secure data handling. I cannot help with breaking into systems or writing malware." };
+    }
+
+    const pendingReply = handlePending(rawQuestion);
+    if (pendingReply) return pendingReply;
+
+    if ((/\b(schedule|book|arrange)\b/.test(q) && /\b(call|intro|meeting)\b/.test(q)) || (/\b15 minute\b/.test(q) && /\bcall\b/.test(q))) {
+      pendingTool = "schedule";
+      if (extractEmail(rawQuestion)) return handlePending(rawQuestion);
+      return { text: "I can prepare a 15-minute intro call. Send your name, email, and a preferred time. Example: Thabo Mokoena, thabo@example.com, Friday 10:00. Say cancel to stop." };
+    }
+
+    if (/\b(job spec|job description|send my role)\b/.test(q) || (/\bsend\b/.test(q) && /\b(job|role|vacancy)\b/.test(q))) {
+      pendingTool = "jobspec";
+      if (String(rawQuestion).trim().length >= 80) return handlePending(rawQuestion);
+      return { text: "Paste the role and the job spec. I will check the length, summarise it, and prepare an email to Hlamulo. Say cancel to stop." };
     }
 
     function matches(haystack, key) {
@@ -539,6 +640,11 @@
     if (programmingHit && (asksConcept || !portfolioHit || !aboutHim)) return { text: programmingHit.text };
     if (portfolioHit) return portfolioHit.reply();
     if (programmingHit) return { text: programmingHit.text };
+
+    if (aboutHim || /\b(room|firestore|paystack|render|diploma|redact)\b/.test(q)) {
+      const grounded = groundedReply(rawQuestion);
+      if (grounded) return grounded;
+    }
 
     return { text: "I can answer that if you ask it as a programming question or as a question about Hlamulo. " + knowledge.askTopics };
   }

@@ -978,7 +978,7 @@ main {
 
 .skills-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 1rem;
 }
 
@@ -1930,6 +1930,76 @@ body.ai-fullscreen-open {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
+}
+
+.flow-diagram {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.8rem;
+    list-style: none;
+    margin-bottom: 1.2rem;
+}
+
+.flow-diagram li,
+.triage-result,
+.triage-log {
+    padding: 1rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+}
+
+.flow-diagram span,
+.triage-result .page-kicker {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.flow-diagram strong,
+.triage-result h3 {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: var(--font-display);
+}
+
+.flow-diagram p,
+.triage-result p,
+.triage-log p,
+.automation-notes p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+}
+
+.automation-notes,
+.automation-demo {
+    margin-top: 1rem;
+}
+
+.automation-demo {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.triage-result h4,
+.section-body > h3 {
+    margin: 0.9rem 0 0.4rem;
+}
+
+.triage-result .code-block {
+    overflow: auto;
+    white-space: pre-wrap;
+}
+
+.triage-log {
+    display: grid;
+    gap: 0.45rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

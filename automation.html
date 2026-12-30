@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Lead triage automation case study by Hlamulo Ndhlovu: n8n webhook, LLM classification, validation, redaction, structured JSON, and human approval before an email is opened." />
+    <title>Automation | Hlamulo Ndhlovu</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="style.css?v=6" />
+    <link rel="stylesheet" href="mediaqueries.css?v=6" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav" id="desktop-nav">
+            <div class="nav-left">
+                <a href="index.html#hero" class="logo">
+                    <span class="logo-mark">&lt;/&gt;</span>
+                    <span class="logo-text">Hlamulo<span> Ndhlovu</span></span>
+                </a>
+            </div>
+            <button class="nav-toggle" aria-label="Toggle navigation" id="nav-toggle">
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="skills.html">Skills</a></li>
+                <li><a href="projects.html">Projects</a></li>
+                <li><a href="automation.html">Automation</a></li>
+                <li><a href="experience.html">Experience</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="https://github.com/Hlamulo-Ndhlovu" target="_blank" rel="noreferrer">GitHub</a></li>
+                <li><a href="https://www.linkedin.com/in/hlamulo-ndhlovu-a91922321" target="_blank" rel="noreferrer">LinkedIn</a></li>
+                <li><a href="Hlamulo's Resume.pdf" class="nav-cta" download>Download CV</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="section">
+            <div class="section-header">
+                <div>
+                    <p class="page-kicker">AI automation case study</p>
+                    <h2>Lead triage and reply draft</h2>
+                </div>
+                <p>A working inquiry pipeline on this portfolio. The form posts to an n8n Cloud webhook. The workflow checks the request, redacts personal data, asks an LLM to classify the intent and draft a reply, stores the redacted record, and returns JSON. A person still approves the message.</p>
+            </div>
+
+            <div class="section-body">
+                <ol class="flow-diagram" aria-label="Automation flow">
+                    <li>
+                        <span>1. Trigger</span>
+                        <strong>Inquiry arrives</strong>
+                        <p>A visitor submits a name, email, optional phone, and message. The form posts that inquiry to the n8n Cloud webhook.</p>
+                    </li>
+                    <li>
+                        <span>2. Guardrails</span>
+                        <strong>Validate and redact</strong>
+                        <p>The schema check rejects bad input. Emails, phone numbers, and 13-digit ID numbers are removed from the stored note.</p>
+                    </li>
+                    <li>
+                        <span>3. Processing</span>
+                        <strong>Classify and draft</strong>
+                        <p>An LLM labels the inquiry as hiring, quote, support, moving, or needs review, then writes a summary and a reply draft. If the model output fails the JSON check, rules classify the same redacted note.</p>
+                    </li>
+                    <li>
+                        <span>4. Action</span>
+                        <strong>Human approval</strong>
+                        <p>Approve opens the email app with the draft. Discard stores the redacted note and sends nothing.</p>
+                    </li>
+                </ol>
+
+                <div class="case-study-grid automation-notes">
+                    <div>
+                        <h4>What it removes from the manual path</h4>
+                        <p>A person no longer has to read every inquiry just to decide whether it is a job, a quote, a support issue, or a moving request. The draft and the JSON are ready before the reply is sent.</p>
+                    </div>
+                    <div>
+                        <h4>Reliability</h4>
+                        <p>Bad fields stop the run. The browser allows 8 runs in a minute, then asks the visitor to wait. The LLM is asked for a fixed set of intents and a reply draft. If that output is missing or uses another intent, rules classify the note. The result must contain the required JSON fields before it is shown. If n8n is unreachable, the browser runs the same checks.</p>
+                    </div>
+                    <div>
+                        <h4>Where it runs</h4>
+                        <p>The published workflow listens on <code>https://hlamzin.app.n8n.cloud/webhook/lead-triage</code>. It stores the redacted record in an n8n data table and does not keep the original email or phone number. The portfolio assistant still prepares a schedule-call or job-spec message after it checks the details. Answers about Hlamulo come from the CV and project notes stored with this site, and the assistant names the source.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <div>
+                    <p class="page-kicker">Live demo</p>
+                    <h2>Run one inquiry</h2>
+                </div>
+                <p>Use a sample request. The result says whether n8n or the browser handled it, and whether the LLM or the rules classified the note. The log keeps the redacted note in this browser only.</p>
+            </div>
+            <div class="section-body automation-demo">
+                <form class="contact-form" id="triage-form">
+                    <div class="field">
+                        <label for="triage-name">Name</label>
+                        <input id="triage-name" name="name" type="text" autocomplete="name" placeholder="Lebo Maseko" />
+                    </div>
+                    <div class="field">
+                        <label for="triage-email">Email</label>
+                        <input id="triage-email" name="email" type="email" autocomplete="email" placeholder="lebo@example.com" />
+                    </div>
+                    <div class="field">
+                        <label for="triage-phone">Phone, optional</label>
+                        <input id="triage-phone" name="phone" type="tel" autocomplete="tel" placeholder="0821234567" />
+                    </div>
+                    <div class="field">
+                        <label for="triage-message">Inquiry</label>
+                        <textarea id="triage-message" name="message" placeholder="We need a quote to build a booking website. Call me on 0821234567."></textarea>
+                    </div>
+                    <button class="btn primary" type="submit">Triage inquiry</button>
+                    <p class="form-status" id="triage-status" role="status">Nothing has been triaged yet.</p>
+                </form>
+
+                <div class="triage-result" id="triage-result" hidden>
+                    <p class="page-kicker">Intent</p>
+                    <h3 id="triage-intent">needs-review</h3>
+                    <h4>Draft reply</h4>
+                    <p id="triage-draft"></p>
+                    <h4>Structured JSON</h4>
+                    <pre class="code-block" id="triage-json"></pre>
+                    <div class="hero-actions">
+                        <button class="btn primary" type="button" id="triage-approve">Approve and open email</button>
+                        <button class="btn ghost" type="button" id="triage-discard">Discard</button>
+                    </div>
+                </div>
+            </div>
+            <div class="section-body">
+                <h3>Redacted log</h3>
+                <div class="triage-log" id="triage-log"></div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <div>
+                    <p class="page-kicker">Portfolio assistant</p>
+                    <h2>Actions and grounded answers</h2>
+                </div>
+                <p>Hlamulo AI can prepare two actions, and it can answer from the CV and project notes stored with this site.</p>
+            </div>
+            <div class="section-body case-study-grid">
+                <div>
+                    <h4>Schedule a call</h4>
+                    <p>Ask the assistant to schedule a 15-minute intro call. It collects a name, email, and preferred time, checks them, and prepares an email or WhatsApp message. The message is sent only if the visitor opens and sends it.</p>
+                </div>
+                <div>
+                    <h4>Send a job spec</h4>
+                    <p>Ask the assistant to send a job spec. It waits for the pasted role details, rejects a note that is too short, summarises it, and prepares the email.</p>
+                </div>
+                <div>
+                    <h4>Document retrieval</h4>
+                    <p>When a question is about Hlamulo and the usual topic match is thin, the assistant scores the CV and project notes stored with this site and answers from the closest passage, naming the source.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>© <span id="year"></span> Hlamulo Ndhlovu. Built with care.</p>
+    </footer>
+
+    <button class="ai-assistant-toggle" id="ai-toggle">
+        <span>AI</span>
+        <span>Ask the AI</span>
+    </button>
+
+    <div class="ai-assistant-window" id="ai-window">
+        <div class="ai-assistant-header">
+            <div class="ai-assistant-header-title">
+                <div class="ai-assistant-avatar">H</div>
+                <div class="ai-assistant-header-text">
+                    <strong>Hlamulo AI</strong>
+                    <span>Online</span>
+                </div>
+            </div>
+            <button class="ai-assistant-close" id="ai-close" aria-label="Close assistant">×</button>
+        </div>
+        <div class="ai-assistant-body" id="ai-messages">
+            <div class="ai-message ai">
+                Ask me about Hlamulo, or say schedule a 15-minute intro call.
+            </div>
+        </div>
+        <div class="ai-assistant-footer">
+            <input
+                type="text"
+                class="ai-assistant-input"
+                id="ai-input"
+                placeholder="Ask about Hlamulo or programming..."
+            />
+            <button class="ai-assistant-send" id="ai-send">Send</button>
+        </div>
+    </div>
+
+    <script src="automation.js?v=6"></script>
+    <script src="script.js?v=6"></script>
+</body>
+</html>

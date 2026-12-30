@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
 
-    <link rel="stylesheet" href="style.css?v=3" />
-    <link rel="stylesheet" href="mediaqueries.css?v=3" />
+    <link rel="stylesheet" href="style.css?v=6" />
+    <link rel="stylesheet" href="mediaqueries.css?v=6" />
 </head>
 <body>
     <header class="site-header">
@@ -29,6 +29,7 @@
                 <li><a href="index.html">Home</a></li>
                 <li><a href="skills.html">Skills</a></li>
                 <li><a href="projects.html">Projects</a></li>
+                <li><a href="automation.html">Automation</a></li>
                 <li><a href="experience.html">Experience</a></li>
                 <li><a href="contact.html">Contact</a></li>
                 <li><a href="https://github.com/Hlamulo-Ndhlovu" target="_blank" rel="noreferrer">GitHub</a></li>
@@ -45,7 +46,7 @@
                     <p class="page-kicker">Capabilities</p>
                     <h2>Technical Skills</h2>
                 </div>
-                <p>Grouped by how I contribute to a product team: mobile, backend, data security, and delivery workflow.</p>
+                <p>Grouped by how I contribute to a product team: mobile, backend, data security, automation, and delivery workflow.</p>
             </div>
             <div class="section-body skills-grid">
                 <div class="skill-column">
@@ -76,6 +77,18 @@
                         <li>Secure input handling and validation</li>
                         <li>Database designs focused on accuracy and privacy</li>
                         <li>Clear documentation for setup and technical decisions</li>
+                    </ul>
+                </div>
+                <div class="skill-column">
+                    <h3>AI &amp; Automation</h3>
+                    <ul>
+                        <li>n8n Cloud webhook workflow for the lead triage demo</li>
+                        <li>LLM classification and reply draft, with rules if the model output fails the JSON check</li>
+                        <li>JSON result checks before a triage run is shown</li>
+                        <li>Redaction of emails, phone numbers, and ID numbers in the stored log</li>
+                        <li>Assistant actions that prepare an intro call or a job-spec email</li>
+                        <li>Answers retrieved from the CV and project notes stored with this site, with the source named</li>
+                        <li>Human approval before email or WhatsApp opens</li>
                     </ul>
                 </div>
                 <div class="skill-column">
@@ -128,7 +141,8 @@
         </div>
     </div>
 
-    <script src="script.js?v=3"></script>
+    <script src="automation.js?v=6"></script>
+    <script src="script.js?v=6"></script>
 </body>
 </html>
 

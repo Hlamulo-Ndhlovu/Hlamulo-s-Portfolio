@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
 
-    <link rel="stylesheet" href="style.css?v=3" />
-    <link rel="stylesheet" href="mediaqueries.css?v=3" />
+    <link rel="stylesheet" href="style.css?v=6" />
+    <link rel="stylesheet" href="mediaqueries.css?v=6" />
 </head>
 <body>
     <header class="site-header">
@@ -29,6 +29,7 @@
                 <li><a href="index.html">Home</a></li>
                 <li><a href="skills.html">Skills</a></li>
                 <li><a href="projects.html">Projects</a></li>
+                <li><a href="automation.html">Automation</a></li>
                 <li><a href="experience.html">Experience</a></li>
                 <li><a href="contact.html">Contact</a></li>
                 <li><a href="https://github.com/Hlamulo-Ndhlovu" target="_blank" rel="noreferrer">GitHub</a></li>
@@ -45,7 +46,7 @@
                     <p class="page-kicker">The work</p>
                     <h2>Projects</h2>
                 </div>
-                <p>Web, mobile, and desktop work, with the language and tools taken from each repository. ProKreatives is live at prokreatives.co.za, AutoStockIQ is live on Render, and Purple Hearts is a live dating app that takes payments through Paystack.</p>
+                <p>Web, mobile, desktop, and automation work. The lead triage demo runs on this site. ProKreatives is live at prokreatives.co.za, AutoStockIQ is live on Render, and Purple Hearts is a live dating app that takes payments through Paystack.</p>
             </div>
             <div class="section-body">
                 <div class="project-filters">
@@ -53,9 +54,49 @@
                     <button class="btn ghost project-filter" data-filter="mobile">Mobile Projects</button>
                     <button class="btn ghost project-filter" data-filter="website">Website Projects</button>
                     <button class="btn ghost project-filter" data-filter="mvc">MVC System Projects</button>
+                    <button class="btn ghost project-filter" data-filter="automation">Automation</button>
                 </div>
 
                 <div class="project-grid">
+                    <article class="project-card featured-project" data-category="automation website">
+                        <div class="stage">
+                            <div class="stage-bar"><i></i><i></i><i></i><em>automation.html</em></div>
+                            <div class="stage-screen stage-cyber">
+                                <p class="stage-kicker">Working portfolio demo</p>
+                                <strong>Triage the inquiry. Approve the reply.</strong>
+                                <div class="stage-pills">
+                                    <span>Validate</span>
+                                    <span>Redact</span>
+                                    <span>Classify</span>
+                                    <span>JSON</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="project-copy">
+                            <div class="project-header">
+                                <h3>Lead triage pipeline</h3>
+                                <span class="project-tag">Automation · Website</span>
+                            </div>
+                            <p class="project-description">
+                                A visitor submits an inquiry. The pipeline checks the name, email, phone, and message,
+                                redacts emails, phone numbers, and 13-digit ID numbers, classifies the intent, and writes
+                                structured JSON with a reply draft. The email opens only after a person approves it.
+                                The form posts to an n8n Cloud webhook. An LLM classifies the redacted note and drafts the reply. If the model fails, rules classify the note. If n8n is not reachable, the browser runs the same checks. The stored log keeps the redacted note in the browser.
+                            </p>
+                            <ul class="project-tech">
+                                <li>n8n</li>
+                                <li>LLM classify</li>
+                                <li>JavaScript</li>
+                                <li>JSON checks</li>
+                                <li>Redaction</li>
+                                <li>Human approval</li>
+                            </ul>
+                            <div class="project-links">
+                                <a href="automation.html">Open the demo</a>
+                            </div>
+                        </div>
+                    </article>
+
                     <article class="project-card featured-project" data-category="website">
                         <div class="stage">
                             <div class="stage-bar"><i></i><i></i><i></i><em>prokreatives.co.za</em></div>
@@ -439,7 +480,8 @@
         </div>
     </div>
 
-    <script src="script.js?v=3"></script>
+    <script src="automation.js?v=6"></script>
+    <script src="script.js?v=6"></script>
 </body>
 </html>
 
