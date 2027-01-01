@@ -56,7 +56,7 @@
       id: "cyberwise",
       source: "CyberWise RSA project notes",
       title: "CyberWise RSA",
-      text: "CyberWise RSA is a cybersecurity awareness assistant written in C#. The browser version is Blazor WebAssembly, and the Windows version is a WPF desktop app on .NET 8. Both share the same knowledge base.",
+      text: "CyberWise RSA is a cybersecurity AI written in C#. The browser version is Blazor WebAssembly, and the Windows version is a WPF desktop app on .NET 8. Guests can chat, and an account unlocks scans, uploads, history, and online search.",
       links: [{ label: "Live chat", href: "https://hlamulo-ndhlovu.github.io/CyberWiseRSA/" }],
     },
     {
